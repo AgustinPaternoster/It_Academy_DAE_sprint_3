@@ -46,8 +46,39 @@ OPTIONS(
   skip_leading_rows=1
 )
 
--- EJERCICIO 3
 
-CREATE OR REPLACE TABLE `sprint3-analytics-agustinp.sprint3_bronze.transactions_raw_native` AS
-SELECT * FROM `sprint3-analytics-agustinp.sprint3_bronze.transactions_raw`;
+-- Ejercicio 5
 
+SELECT 
+  DATE(t.timestamp) AS fecha, 
+  ROUND(SUM(t.amount),2),
+  RANK() OVER (ORDER BY SUM(t.amount) DESC) AS ranking
+FROM `sprint3-analytics-agustinp.sprint3_bronze.transactions_raw_native` AS t
+WHERE EXTRACT(YEAR from t.timestamp) = 2021
+GROUP BY fecha
+QUALIFY ranking < 6
+ORDER BY ranking ASC
+
+-- Ejercicio 6
+
+SELECT c.company_name, c.country, t.timestamp,
+FROM `sprint3-analytics-agustinp.sprint3_bronze.transactions_raw_native` as t
+INNER JOIN `sprint3-analytics-agustinp.sprint3_bronze.companies_raw` as c
+ON t.business_id = c.company_id
+WHERE (t.amount BETWEEN 100 AND 200) AND DATE(t.timestamp) IN ('2015-04-29','2018-07-20', '2024-03-13')
+
+
+-- ******************
+-- ****  NIVEL 2 ****
+-- ******************
+
+-- Ejercicio 1
+
+
+CREATE OR REPLACE TABLE `sprint3-analytics-agustinp.sprint3_silver.products_clean` AS
+SELECT 
+  p.id AS product_id, 
+  p.product_name AS name,
+  REPLACE(p.price, '$', ""),
+   
+FROM `sprint3-analytics-agustinp.sprint3_bronze.products_raw` AS p
