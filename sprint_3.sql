@@ -129,3 +129,46 @@ FROM `sprint3-analytics-agustinp.sprint3_bronze.companies_raw`;
 CREATE OR REPLACE TABLE `sprint3-analytics-agustinp.sprint3_silver.credit_card_clean` AS
 SELECT *
 FROM `sprint3-analytics-agustinp.sprint3_bronze.credit_card_raw`
+
+
+
+
+-- ******************
+-- ****  NIVEL 3 ****
+-- ******************
+
+-- Ejercicio 1
+
+CREATE OR REPLACE VIEW `sprint3-analytics-agustinp.sprint3_gold.v_marketing_kpis` AS
+SELECT 
+  c.company_name, 
+  c.phone, 
+  c.country,
+  ROUND(AVG(t.amount),2) AS avg_amount,
+  IF(AVG(t.amount)> 260 , "Premium", "Standard") AS client_tier
+FROM `sprint3-analytics-agustinp.sprint3_silver.companies_clean` AS c
+INNER JOIN `sprint3-analytics-agustinp.sprint3_silver.transactions_clean` AS t
+ON c.company_id = t.business_id
+GROUP BY c.company_name, c.phone,c.country
+
+SELECT *
+FROM `sprint3-analytics-agustinp.sprint3_gold.v_marketing_kpis` AS v
+ORDER BY v.client_tier ASC , v.avg_amount DESC
+
+-ejercicio 2
+CREATE OR REPLACE TABLE `sprint3-analytics-agustinp.sprint3_gold.product_sales_ranking` AS
+WITH product_sales AS (
+SELECT product_id , 1 AS unit_sales
+FROM `sprint3-analytics-agustinp.sprint3_silver.transactions_clean` AS t
+CROSS JOIN UNNEST(t.product_ids) AS product_id)
+SELECT p.product_id, p.name, p.price, p.colour, SUM(s.unit_sales) AS total_transactions
+FROM `sprint3-analytics-agustinp.sprint3_silver.products_clean` AS p
+LEFT JOIN product_sales AS s
+USING(product_id)
+GROUP BY p.product_id, p.name, p.price, p.colour
+
+-- ejercico 3
+
+SELECT *
+FROM `sprint3-analytics-agustinp.sprint3_gold.product_sales_ranking`
+ORDER BY total_transactions DESC
