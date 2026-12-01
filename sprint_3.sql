@@ -79,6 +79,53 @@ CREATE OR REPLACE TABLE `sprint3-analytics-agustinp.sprint3_silver.products_clea
 SELECT 
   p.id AS product_id, 
   p.product_name AS name,
-  REPLACE(p.price, '$', ""),
-   
+  CAST(TRIM(REPLACE(p.price, '$', '')) AS FLOAT64) AS price,
+  p.colour,
+  p.weight,
+  CAST(TRIM(REPLACE(p.warehouse_id,'WH-', '')) AS INT64) AS warehouse_id,
+  p.category,
+  p.brand,
+  CAST(TRIM(REPLACE(p.cost, '$', '')) AS FLOAT64) AS cost,
+  PARSE_DATE('%Y-%m-%d', p.launch_date) AS launch_date
 FROM `sprint3-analytics-agustinp.sprint3_bronze.products_raw` AS p
+
+-- Ejercicio 2
+
+
+CREATE OR REPLACE TABLE `sprint3-analytics-agustinp.sprint3_silver.transactions_clean` AS
+SELECT 
+  t.id AS transaction_id,
+  t.card_id,
+  t.business_id,
+  SAFE_CAST(t.timestamp AS TIMESTAMP) AS timestamp,
+  IFNULL(SAFE_CAST(t.amount AS FLOAT64),0) AS amount,
+  t.declined,
+  ARRAY(
+    SELECT 
+      IFNULL(SAFE_CAST(product_id AS INT64),0) 
+      FROM UNNEST(SPLIT( TRIM(t.product_ids,','),',')) AS product_id) AS product_ids,
+  t.user_id,
+  IFNULL(SAFE_CAST(t.lat AS FLOAT64),0) AS lat,
+  IFNULL(SAFE_CAST(t.longitude AS FLOAT64),0) AS longitude
+FROM `sprint3-analytics-agustinp.sprint3_bronze.transactions_raw_native` AS t
+
+
+-- Ejercicio 3
+CREATE OR REPLACE TABLE `sprint3-analytics-agustinp.sprint3_silver.users_combined` AS
+SELECT au.id AS user_id, au.name, au.surname, au.phone, au.email, au.birth_date ,au.country, au.city,
+au.postal_code, au.address, 'america' AS continent
+FROM `sprint3-analytics-agustinp.sprint3_bronze.american_user_raw`  AS au
+UNION ALL
+SELECT eu.id AS user_id, eu.name, eu.surname, eu.phone, eu.email, eu.birth_date ,eu.country, eu.city,
+eu.postal_code, eu.address, 'europe' AS continent
+FROM `sprint3-analytics-agustinp.sprint3_bronze.european_user_raw`  AS eu
+
+
+-- Ejercicio 4
+CREATE OR REPLACE TABLE `sprint3-analytics-agustinp.sprint3_silver.companies_clean` AS
+SELECT *
+FROM `sprint3-analytics-agustinp.sprint3_bronze.companies_raw`;
+
+CREATE OR REPLACE TABLE `sprint3-analytics-agustinp.sprint3_silver.credit_card_clean` AS
+SELECT *
+FROM `sprint3-analytics-agustinp.sprint3_bronze.credit_card_raw`
