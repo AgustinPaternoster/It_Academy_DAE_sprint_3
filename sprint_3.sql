@@ -46,6 +46,16 @@ OPTIONS(
   skip_leading_rows=1
 )
 
+--Ejercico 4
+
+CREATE OR REPLACE TABLE `sprint3-analytics-agustinp.sprint3_bronze.transactions_raw_native` AS
+SELECT * FROM `sprint3-analytics-agustinp.sprint3_bronze.transactions_raw`;
+
+SELECT id FROM `sprint3-analytics-agustinp.sprint3_bronze.transactions_raw`
+
+SELECT id FROM `sprint3-analytics-agustinp.sprint3_bronze.transactions_raw_native`
+
+
 
 -- Ejercicio 5
 
@@ -157,10 +167,11 @@ ORDER BY v.client_tier ASC , v.avg_amount DESC
 
 -ejercicio 2
 CREATE OR REPLACE TABLE `sprint3-analytics-agustinp.sprint3_gold.product_sales_ranking` AS
-WITH product_sales AS (
-SELECT product_id , 1 AS unit_sales
-FROM `sprint3-analytics-agustinp.sprint3_silver.transactions_clean` AS t
-CROSS JOIN UNNEST(t.product_ids) AS product_id)
+WITH product_sales AS (SELECT 
+  product_id , 
+  1 AS unit_sales
+  FROM `sprint3-analytics-agustinp.sprint3_silver.transactions_clean` AS t
+  CROSS JOIN UNNEST(t.product_ids) AS product_id)
 SELECT p.product_id, p.name, p.price, p.colour, SUM(s.unit_sales) AS total_transactions
 FROM `sprint3-analytics-agustinp.sprint3_silver.products_clean` AS p
 LEFT JOIN product_sales AS s
