@@ -71,7 +71,7 @@ ORDER BY ranking ASC
 
 -- Ejercicio 6
 
-SELECT c.company_name, c.country, t.timestamp,
+SELECT c.company_name, c.country, DATE(t.timestamp) AS transaction_date
 FROM `sprint3-analytics-agustinp.sprint3_bronze.transactions_raw_native` as t
 INNER JOIN `sprint3-analytics-agustinp.sprint3_bronze.companies_raw` as c
 ON t.business_id = c.company_id
@@ -102,6 +102,7 @@ FROM `sprint3-analytics-agustinp.sprint3_bronze.products_raw` AS p
 -- Ejercicio 2
 
 
+
 CREATE OR REPLACE TABLE `sprint3-analytics-agustinp.sprint3_silver.transactions_clean` AS
 SELECT 
   t.id AS transaction_id,
@@ -115,15 +116,15 @@ SELECT
       IFNULL(SAFE_CAST(product_id AS INT64),0) 
       FROM UNNEST(SPLIT( TRIM(t.product_ids,','),',')) AS product_id) AS product_ids,
   t.user_id,
-  IFNULL(SAFE_CAST(t.lat AS FLOAT64),0) AS lat,
-  IFNULL(SAFE_CAST(t.longitude AS FLOAT64),0) AS longitude
+  t.lat ,
+  t.longitude
 FROM `sprint3-analytics-agustinp.sprint3_bronze.transactions_raw_native` AS t
 
 
 -- Ejercicio 3
 CREATE OR REPLACE TABLE `sprint3-analytics-agustinp.sprint3_silver.users_combined` AS
 SELECT au.id AS user_id, au.name, au.surname, au.phone, au.email, au.birth_date ,au.country, au.city,
-au.postal_code, au.address, 'america' AS continent
+  au.postal_code, au.address, 'america' AS continent
 FROM `sprint3-analytics-agustinp.sprint3_bronze.american_user_raw`  AS au
 UNION ALL
 SELECT eu.id AS user_id, eu.name, eu.surname, eu.phone, eu.email, eu.birth_date ,eu.country, eu.city,
